@@ -1,0 +1,259 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - DUDU IV Hub</title>
+    <meta name="description" content="Manage your DUDU IV Hub account, update profile information, and view bookings.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/account.css' %}">
+
+    <!-- Scripts -->
+    <script src="{% static 'js/transitions.js' %}" defer></script>
+    <script src="{% static 'js/script.js' %}" defer></script>
+</head>
+
+<body>
+    <!-- Background Elements -->
+    <div class="bg-blobs-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    <div class="noise-overlay"></div>
+
+    <!-- Floating Navbar -->
+    {% include 'navbar.html' %}
+
+    <!-- WhatsApp Float -->
+    <a href="https://wa.me/919940764517" class="whatsapp-float" target="_blank" aria-label="Chat on WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Main Content -->
+    <main>
+        {% if not request.user.is_authenticated %}
+        <!-- Login Required Message -->
+        <div class="login-required" style="display: block; text-align: center; padding: 100px 20px;">
+            <i class="fas fa-user-lock" style="font-size: 4rem; color: var(--color-primary); margin-bottom: 20px;"></i>
+            <h2>Login Required</h2>
+            <p>Please login to access your account.</p>
+            <a href="{% url 'login' %}?next={% url 'account' %}" class="btn btn-primary" style="margin-top: 20px;">Go to Login</a>
+        </div>
+        {% else %}
+        <!-- Account Container -->
+        <div class="account-container">
+            <h1 class="page-title">My Dashboard</h1>
+
+            <div class="profile-card reveal">
+                <!-- Profile Header -->
+                <div class="profile-header">
+                    <div class="profile-avatar-wrapper">
+                        {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="Profile Avatar" class="profile-avatar" id="profileAvatar" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--color-primary);">
+                        {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ profile.name }}&background=e96718&color=fff&size=140"
+                            alt="Profile Avatar" class="profile-avatar" id="profileAvatar" style="width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--color-primary);">
+                        {% endif %}
+                        <label class="avatar-upload" aria-label="Upload avatar">
+                            <i class="fas fa-camera"></i>
+                            <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+                        </label>
+                    </div>
+                    <h2 class="profile-name" id="profileName">{{ profile.name }}</h2>
+                    <p class="profile-email" id="profileEmail">{{ profile.email }}</p>
+                </div>
+
+                <!-- Profile Body -->
+                <div class="profile-body">
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-user-edit"></i>
+                            Edit Profile Details
+                        </h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="userName" value="{{ profile.name }}" class="edit-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" id="userPhone" value="{{ profile.phone|default:'' }}" class="edit-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth</label>
+                                <input type="date" id="userDob" value="{{ profile.dob|date:'Y-m-d' }}" class="edit-input">
+                            </div>
+                            <div class="form-group">
+                                <label>City</label>
+                                <input type="text" id="userCity" value="{{ profile.city|default:'' }}" class="edit-input">
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>Address</label>
+                                <textarea id="userAddress" rows="2" class="edit-input" style="resize: none;">{{ profile.address|default:'' }}</textarea>
+                            </div>
+                        </div>
+                        <button id="saveProfileBtn" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save My Profile Details
+                        </button>
+                    </div>
+
+                    <!-- Bookings Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-calendar-check"></i>
+                            My Industrial Visits
+                        </h3>
+                        {% if bookings %}
+                        <div class="bookings-list">
+                            {% for booking in bookings %}
+                            <div class="booking-card reveal">
+                                <div class="booking-info">
+                                    <h4>{{ booking.industrial.name }}</h4>
+                                    <p><i class="fas fa-clock"></i> {{ booking.created_at|date:"M d, Y" }}</p>
+                                </div>
+                                <div class="booking-status">
+                                    <span class="status-badge status-{{ booking.status|lower }}">
+                                        {{ booking.status }}
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-folder-open"></i>
+                            <p>No industrial visits booked yet. Explore our journeys!</p>
+                            <a href="{% url 'industrial_list' %}" class="btn btn-secondary">Explore Now</a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="action-buttons" style="margin-top: 40px; border-top: 1px solid var(--color-border); padding-top: 30px;">
+                        <a href="{% url 'logout' %}" class="btn btn-secondary" style="width: 100%; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; background: #ff4d4d; color: white; border: none; padding: 18px; border-radius: 12px; font-weight: 800; font-size: 1.1rem; box-shadow: 0 10px 20px rgba(255, 77, 77, 0.2);">
+                            <i class="fas fa-sign-out-alt" style="margin-right: 10px;"></i> LOGOUT FROM MY ACCOUNT
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+
+    <script>
+        // 1. Avatar Preview Logic
+        const avatarInput = document.getElementById('avatarInput');
+        const profileAvatar = document.getElementById('profileAvatar');
+
+        if (avatarInput) {
+            avatarInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    showToast('Please select an image file ❌', 'error');
+                    return;
+                }
+
+                // Validate file size (max 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('File size must be less than 5MB ❌', 'error');
+                    return;
+                }
+
+                // Read and display image preview
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    if (profileAvatar) {
+                        profileAvatar.src = event.target.result;
+                        showToast('Image selected! Click save to apply ✨', 'info');
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 2. Profile Update Script
+        document.getElementById('saveProfileBtn')?.addEventListener('click', async () => {
+            const btn = document.getElementById('saveProfileBtn');
+            const originalText = btn.innerHTML;
+            
+            // Loading state
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('name', document.getElementById('userName').value);
+            formData.append('phone', document.getElementById('userPhone').value);
+            formData.append('dob', document.getElementById('userDob').value);
+            formData.append('city', document.getElementById('userCity').value);
+            formData.append('address', document.getElementById('userAddress').value);
+            
+            if (avatarInput && avatarInput.files[0]) {
+                formData.append('avatar', avatarInput.files[0]);
+            }
+
+            try {
+                const response = await fetch("{% url 'account' %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    // Update header name locally immediately
+                    const newName = document.getElementById('userName').value;
+                    const profileNameLabel = document.getElementById('profileName');
+                    if (profileNameLabel) profileNameLabel.textContent = newName;
+                    
+                    showToast('Profile updated successfully! ✨', 'success');
+                    
+                    // Small delay before reload to show success
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    showToast(result.message || 'Update failed ❌', 'error');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Save error:', error);
+                showToast('Network error ❌', 'error');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        function showToast(msg, type) {
+            // Check if global showToast exists (from script.js)
+            if (window.showToast) {
+                window.showToast(msg, type);
+            } else {
+                alert(msg);
+            }
+        }
+    </script>
+
+    <!-- Footer -->
+    {% include 'footer.html' %}
+</body>
+
+</html>
